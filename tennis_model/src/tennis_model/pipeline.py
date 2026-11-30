@@ -438,6 +438,7 @@ def _upcoming_source_identity(tour: str) -> dict:
             name: _file_input_identity(directory / name)
             for name in (
                 "upcoming.csv",
+                "live.csv",
                 "tournament_draws.json",
                 CACHE_STATUS_FILE,
                 "wiki_draws.json",

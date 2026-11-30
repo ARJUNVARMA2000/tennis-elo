@@ -531,3 +531,6 @@ New lesson → append the entry to the matching topic file and add its lead line
 
 - A model schema migration must update timeline validators and preserve complete retry lineage.
   See [`lessons/ci-and-deploy.md`](lessons/ci-and-deploy.md). (2026-11-16)
+
+- An opening-day draw still contains seats whose matches have finished.
+  See [draws and live events](lessons/draws-and-live-events.md). (2026-11-30)

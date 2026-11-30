@@ -391,7 +391,9 @@ def test_wiki_meta_throttles_a_persistent_miss_but_not_an_imminent_event(tmp_pat
     calls = []
     monkeypatch.setattr(dw, "event_meta",
                         lambda name, year, tour: calls.append(name) or (None, None))
-    far = {"Faraway Open": {"start": "2026-12-01"}}
+    from datetime import UTC, datetime, timedelta
+    today = datetime.now(UTC).date()
+    far = {"Faraway Open": {"start": (today + timedelta(days=30)).isoformat()}}
     dw._download_wiki_meta("atp", tmp_path, far)
     assert calls == ["Faraway Open"]
     assert json.loads((tmp_path / "wiki_meta_misses.json").read_text())["Faraway Open"]
@@ -399,8 +401,7 @@ def test_wiki_meta_throttles_a_persistent_miss_but_not_an_imminent_event(tmp_pat
     dw._download_wiki_meta("atp", tmp_path, far)     # same day -> throttled
     assert calls == []
     # an event starting within the imminent window is retried every run regardless
-    from datetime import UTC, datetime
-    soon = {"Soon Open": {"start": datetime.now(UTC).strftime("%Y-%m-%d")}}
+    soon = {"Soon Open": {"start": today.isoformat()}}
     dw._download_wiki_meta("atp", tmp_path, soon)
     calls.clear()
     dw._download_wiki_meta("atp", tmp_path, soon)

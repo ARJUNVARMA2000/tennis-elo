@@ -50,10 +50,33 @@ def _tier_context(level: str | None, tour: str) -> float:
     return float(mults.get(key, default)) if key else float(default)
 
 
+def _pair_key(a, b) -> frozenset[str]:
+    return frozenset((player_identity_key(a), player_identity_key(b)))
+
+
+def _pending_draw_rows(tour: str, rows: list[dict], failures: list[dict]) -> list[dict]:
+    # An opening draw still supplies unpublished fixtures on day one, even after
+    # some seats have played. Read the ESPN results before model population filters
+    # (which deliberately exclude, among others, WTA 125 matches).
+    try:
+        results = pd.read_csv(live_dir(tour) / "live.csv", dtype=str,
+                              usecols=["espn_id", "round", "winner_name", "loser_name"])
+    except FileNotFoundError:
+        return rows
+    except (OSError, ValueError) as exc:
+        failures.append({"source": "espn-results", "errorType": type(exc).__name__})
+        return rows
+    finished = {(r.espn_id, r.round, _pair_key(r.winner_name, r.loser_name))
+                for r in results.dropna().itertuples(index=False)}
+    return [r for r in rows
+            if (str(r.get("espn_id")), r["round"], _pair_key(r["playerA"], r["playerB"]))
+            not in finished]
+
+
 def load_upcoming(tour: str, *, status: dict | None = None) -> pd.DataFrame:
     """The tour's scheduled / in-progress matchups: ESPN's day-by-day feed unioned with the
-    full first round from any released complete draw (so the board shows every opening-round
-    match at release, not just the handful ESPN has named). Deduped by event + round +
+    pending first-round pairs from a released complete draw (including matchups ESPN has
+    yet to name). Deduped by event + round +
     canonical unordered player pair (ESPN wins ties, including date and orientation).
     A missing or corrupt source is a no-op, never fatal."""
     frames = []
@@ -78,7 +101,7 @@ def load_upcoming(tour: str, *, status: dict | None = None) -> pd.DataFrame:
             if isinstance(item, dict)
         )
         if rows:
-            frames.append(pd.DataFrame(rows))
+            frames.append(pd.DataFrame(_pending_draw_rows(tour, rows, failures)))
     except Exception as exc:  # noqa: BLE001 — ESPN rows remain usable
         failures.append({"source": "complete-draw", "errorType": type(exc).__name__})
     if status is not None:
@@ -89,7 +112,7 @@ def load_upcoming(tour: str, *, status: dict | None = None) -> pd.DataFrame:
     # Draws retain accents/punctuation and may reverse the ESPN player order. Use the
     # same reviewed identity rules as prediction, before two raw rows become one priced
     # match and overwrite each other's lazy evidence. Do not fuzzy-match player names.
-    pair = [frozenset((player_identity_key(a), player_identity_key(b)))
+    pair = [_pair_key(a, b)
             for a, b in zip(df["playerA"], df["playerB"])]
     # Dedup on the event ID where both rows carry one, else the name. The ESPN feed and the
     # complete-draw overlay can name the same event differently, so a first-round matchup was

@@ -744,6 +744,7 @@ def test_every_stage_source_identity_is_sensitive_to_its_mutable_inputs(
     assert_mutation(market, source, "replacement")
 
     upcoming_sources = lambda: pipeline._upcoming_source_identity("atp")
+    assert_mutation(upcoming_sources, live_root / "live.csv", "winner_name,loser_name\nA,B\n")
     assert_mutation(
         upcoming_sources,
         paths["draw_status"],

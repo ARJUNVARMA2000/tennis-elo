@@ -523,3 +523,9 @@ Indexed in [`../lessons.md`](../lessons.md).
   proof from the exact source article rather than copying requested ESPN dates.
   Gate the published source dates too. Test cold, warm, ended and orphan retention,
   while preserving a valid pre-start draw and real ESPN schedule rows.
+
+- **An opening-day draw still contains seats whose matches have finished.** (2026-11-30)
+  At Angers the released R32 draw added finished pairs back to the WTA schedule.
+  Subtract exact edition, round and unordered player pairs from the raw completed
+  overlay before merging draw fixtures. The model's input frame omits WTA 125
+  results. Keep other rounds and editions, and pending pairs known only to the draw.
