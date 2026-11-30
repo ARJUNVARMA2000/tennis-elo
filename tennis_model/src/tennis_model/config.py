@@ -975,6 +975,9 @@ PLAYER_ALIASES: dict[str, str] = {
     # The same cross-source Cincinnati evidence uses ESPN's full name for the stable/archive
     # nickname. Keep the 133-match historical spelling, not the five-match live fragment.
     "catherine mcnally": "Caty Mcnally",
+    # 2026-11-30 alias-proposer: The official WTA profile uses Yeonwoo Ku, while another player page with the same birth date and nationality spells the same player Yeon Woo Ku.
+    # https://www.wtatennis.com/players/327252/yeonwoo-ku
+    "yeon woo ku": "Yeonwoo Ku",
 }
 
 
