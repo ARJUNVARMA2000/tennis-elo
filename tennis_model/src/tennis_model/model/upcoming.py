@@ -59,15 +59,24 @@ def _pending_draw_rows(tour: str, rows: list[dict], failures: list[dict]) -> lis
     # some seats have played. Read the ESPN results before model population filters
     # (which deliberately exclude, among others, WTA 125 matches).
     try:
-        results = pd.read_csv(live_dir(tour) / "live.csv", dtype=str,
-                              usecols=["espn_id", "round", "winner_name", "loser_name"])
+        results = pd.read_csv(live_dir(tour) / "live.csv", dtype=str)
+        results = results.dropna(subset=["espn_id", "round", "winner_name", "loser_name"])
     except FileNotFoundError:
         return rows
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, KeyError) as exc:
         failures.append({"source": "espn-results", "errorType": type(exc).__name__})
         return rows
-    finished = {(r.espn_id, r.round, _pair_key(r.winner_name, r.loser_name))
-                for r in results.dropna().itertuples(index=False)}
+    opening_round = {str(row["espn_id"]): row["round"] for row in rows if row.get("espn_id")}
+    finished = set()
+    for r in results.itertuples(index=False):
+        # ESPN numbers rounds from the opening of the draw. An extra TBD fixture
+        # can inflate its inferred width (Quito: 17 R1 rows in a 32-slot draw).
+        # Older cached results and named rounds still carry the resolved label.
+        round_id = getattr(r, "espn_round_id", None)
+        if round_id in ("2", "3", "4"):
+            continue
+        rnd = opening_round.get(r.espn_id) if round_id == "1" else r.round
+        finished.add((r.espn_id, rnd, _pair_key(r.winner_name, r.loser_name)))
     return [r for r in rows
             if (str(r.get("espn_id")), r["round"], _pair_key(r["playerA"], r["playerB"]))
             not in finished]

@@ -529,3 +529,6 @@ Indexed in [`../lessons.md`](../lessons.md).
   Subtract exact edition, round and unordered player pairs from the raw completed
   overlay before merging draw fixtures. The model's input frame omits WTA 125
   results. Keep other rounds and editions, and pending pairs known only to the draw.
+  Quito had a seventeenth ESPN "Round 1" fixture with two TBD seats, which doubled
+  the inferred width. Preserve ESPN's round ordinal so the released draw can identify
+  a first-round result even when the derived round labels disagree.

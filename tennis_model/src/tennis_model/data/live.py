@@ -252,6 +252,7 @@ def parse_events(events: list, gender: str) -> pd.DataFrame:
                     "espn_id": ev.get("id"),
                     "tourney_date": local_date(comp.get("date"), venue),
                     "round": rnd,
+                    "espn_round_id": (comp.get("round") or {}).get("id"),
                     "best_of": None, "surface": None, "tourney_level": None,
                     "winner_name": wn, "loser_name": ln,
                     "score": score,

@@ -87,7 +87,7 @@ def test_angers_opening_draw_does_not_reschedule_results(tmp_path, monkeypatch, 
     # Even a completed match between the same players cannot settle the draw-only
     # fixture if it belongs to a different event edition or a different round.
     other = results.iloc[[0]].assign(winner_name=PAIRS[-1][0], loser_name=PAIRS[-1][1])
-    pd.concat([results, other.assign(espn_id="801-2025"), other.assign(round="R16")]).to_csv(
+    pd.concat([results, other.assign(espn_id="801-2025"), other.assign(round="R16", espn_round_id="2")]).to_csv(
         path, index=False)
     before = path.read_bytes()
     fixed = upcoming.load_upcoming("wta")
@@ -96,3 +96,50 @@ def test_angers_opening_draw_does_not_reschedule_results(tmp_path, monkeypatch, 
     assert fixed.iloc[-1]["tourney_name"] == "Angers"  # the draw-only pair survives
     assert list(results["score"]) == ["6-2 6-0", "6-1 6-4", "6-2 6-2", "7-6 6-7 6-4"][:finished]
     assert path.read_bytes() == before
+
+
+def test_quito_extra_tbd_fixture_cannot_double_the_opening_round(tmp_path, monkeypatch):
+    # Quito had sixteen real R32 matches plus an extra TBD v TBD with the same
+    # ESPN round id. Keep the four reported results and one pending fixture here.
+    eid = "1038-2026"
+    pairs = [("Polona Hercog", "Lea Ma"), ("Zhibek Kulambayeva", "Martina Colmegna"),
+             ("Laura Pigossi", "Valentina Vargas"), ("Carolina Alves", "Aran Teixido Garcia"),
+             ("Laura Samson", "Anastasia Zolotareva")]
+    comps = []
+    for i in range(17):
+        pair = pairs[i] if i < len(pairs) else ("TBD", "TBD")
+        athletes = [{"athlete": {"displayName": n}} for n in pair]
+        if i < 4:
+            athletes[0]["winner"], athletes[1]["winner"] = True, False
+        comps.append({"date": DATE, "round": {"id": "1", "displayName": "Round 1"},
+                      "competitors": athletes, "status": {"type": {
+                          "completed": i < 4, "state": "post" if i < 4 else "pre"}}})
+    events = [{"id": eid, "name": "Quito Open", "groupings": [
+        {"grouping": {"slug": "womens-singles"}, "competitions": comps}]}]
+    results = live.parse_events(events, "womens")
+    assert list(results["round"]) == ["R64"] * 4
+    live.parse_upcoming(events, "womens").to_csv(tmp_path / "upcoming.csv", index=False)
+    monkeypatch.setattr(upcoming, "live_dir", lambda tour: tmp_path)
+    slots = [n for pair in pairs for n in pair] + [None] * 22
+    draw_rows = draws._rows_from_draws({eid: {"espnId": eid, "start": DATE, "slots": slots}})
+    monkeypatch.setattr(draws, "tournament_draw_upcoming_rows", lambda *args, **kwargs: draw_rows)
+
+    class Predictor:
+        elo = type("Elo", (), {"overall": dict.fromkeys(filter(None, slots), 1500)})()
+
+        def win_prob(self, *args, **kwargs):
+            return 0.5
+
+    def schedule():
+        index = {(eid, frozenset(n.lower() for n in pair)): ["R32"] for pair in pairs}
+        rows = upcoming.enrich_upcoming(Predictor(), pd.DataFrame(), upcoming.load_upcoming("wta"),
+                                        "wta", bracket_index=index)
+        return {(r["playerA"], r["playerB"], r["round"]) for r in rows}
+
+    # Without the ordinal, even the exact completed-results overlay cannot settle
+    # R32 draw rows when its inferred label says R64.
+    path = tmp_path / "live.csv"
+    results.drop(columns="espn_round_id").to_csv(path, index=False)
+    assert schedule() == {(*pair, "R32") for pair in pairs}
+    results.to_csv(path, index=False)
+    assert schedule() == {(*pairs[-1], "R32")}
