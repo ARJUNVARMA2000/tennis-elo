@@ -237,9 +237,10 @@ def test_fixed_horizon_grace_and_immutable_endpoint(experiment, clock):
 
 def test_match_start_cannot_fall_outside_capture_window(experiment, clock):
     batch = schedule(clock)
-    start = (clock[0] + timedelta(days=30)).isoformat()
-    batch["matches"][0]["earliestStartAt"] = start
-    batch["matches"][0]["context"]["as_of"] = start
+    start = clock[0] + timedelta(days=30)
+    match = batch["matches"][0]
+    match.update(earliestStartAt=start.isoformat(), season=start.year)
+    match["context"]["as_of"] = start.isoformat()
     assert capture(experiment, batch) == {"outsideMatchHorizon": 1}
 
 
