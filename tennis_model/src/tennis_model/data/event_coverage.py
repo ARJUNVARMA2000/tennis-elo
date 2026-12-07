@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
-from ..config import live_dir
+from ..config import COVERAGE_RETENTION_DAYS, live_dir
 from .events import EventResolver, display_event_name, is_event_id, load_registry, norm_event_name
 from .live import round_robin_fixtures
 from .participants import is_real_participant
@@ -30,7 +30,6 @@ from .results import _name_key
 from .surface import resolve_level, resolve_surface_info
 
 COVERAGE_VERSION = 1
-COVERAGE_RETENTION_DAYS = 18
 _MAIN_ROUNDS = frozenset({"RR", "R128", "R64", "R32", "R16", "QF", "SF", "F"})
 # Archive level D denotes singles rubbers in a national team tie. It is
 # valid rating evidence, but cannot establish an individual tournament draw.

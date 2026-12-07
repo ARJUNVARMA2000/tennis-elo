@@ -26,13 +26,14 @@ import json
 import pandas as pd
 
 from ..config import (
+    COVERAGE_RETENTION_DAYS,
     EVENT_CALENDAR_COMPLETE_GRACE_DAYS,
     EVENT_WITHDRAWN_PLAYERS,
     MAX_DERIVED_WITHDRAWALS,
     PLAYER_ALIASES,
     live_dir,
 )
-from ..data.event_coverage import COVERAGE_RETENTION_DAYS, cached_draw_identity_aliases
+from ..data.event_coverage import cached_draw_identity_aliases
 from ..data.events import EventResolver, display_event_name, is_event_id, load_registry
 from ..data.participants import draw_is_meaningful, is_real_participant
 from ..data.results import _name_key

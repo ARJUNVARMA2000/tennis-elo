@@ -335,7 +335,7 @@ def test_placeholder_names_dropped():
 
 def _sweep_len() -> int:
     """How many queries fetch_events issues: the featured call plus the day sweep."""
-    return 1 + len(range(-12, 15))
+    return 1 + len(range(-12, live.COVERAGE_RETENTION_DAYS + 1))
 
 
 def test_total_scoreboard_failure_is_raised_not_reported_as_a_quiet_week(monkeypatch):

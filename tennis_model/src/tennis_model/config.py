@@ -19,6 +19,8 @@ OUTPUT_DIR = DATA_DIR / "output"
 WEB_DATA_DIR = MODEL_DIR.parent / "web" / "public" / "data"   # web-app mirror target
 
 TOURS = ("atp", "wta")
+# Keep the provider fixture witness available as long as the board retains results.
+COVERAGE_RETENTION_DAYS = 18
 
 
 def historical_dir(tour: str) -> Path:

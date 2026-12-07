@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..config import PLAYER_ALIASES, TOURS, live_dir
+from ..config import COVERAGE_RETENTION_DAYS, PLAYER_ALIASES, TOURS, live_dir
 from .names import name_key
 from .participants import ParticipantContext, ParticipantSource, classify_participant
 from .timezones import local_date
@@ -268,7 +268,7 @@ def _gender(tour: str) -> str:
     return "mens" if tour == "atp" else "womens"
 
 
-def _acquire_events(tour: str, days_back: int = 14, days_fwd: int = 12) \
+def _acquire_events(tour: str, days_back: int = COVERAGE_RETENTION_DAYS, days_fwd: int = 12) \
         -> tuple[list, dict, Exception | None]:
     """Run the scoreboard sweep and return events plus its structured acquisition fact."""
     attempted_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -318,7 +318,7 @@ def _acquire_events(tour: str, days_back: int = 14, days_fwd: int = 12) \
     return events, receipt, failures[-1][1] if failures else None
 
 
-def fetch_events(tour: str, days_back: int = 14, days_fwd: int = 12) -> list:
+def fetch_events(tour: str, days_back: int = COVERAGE_RETENTION_DAYS, days_fwd: int = 12) -> list:
     """Union featured + dated scoreboard queries; empty means ESPN really answered empty.
 
     The window spans both past completed results and upcoming scheduled matches. Partial
@@ -334,7 +334,7 @@ def fetch_events(tour: str, days_back: int = 14, days_fwd: int = 12) -> list:
     return events
 
 
-def fetch_live(tour: str, days_back: int = 14) -> pd.DataFrame:
+def fetch_live(tour: str, days_back: int = COVERAGE_RETENTION_DAYS) -> pd.DataFrame:
     return parse_events(fetch_events(tour, days_back), _gender(tour))
 
 
@@ -520,7 +520,7 @@ def download_live(tours=TOURS) -> dict[str, list]:
     """Refresh live overlays and return each successfully fetched raw ESPN event list.
 
     Complete-draw discovery consumes the same scoreboard window immediately afterward;
-    returning the raw response avoids repeating 28 requests per tour. A total failure is
+    returning the raw response avoids repeating the sweep for each tour. A total failure is
     represented by an explicit empty list so that stage retains cached facts without making
     the same doomed sweep again; the receipt distinguishes that from success-empty."""
     fetched: dict[str, list] = {}
@@ -533,7 +533,7 @@ def download_live(tours=TOURS) -> dict[str, list]:
         events, receipt, last_error = _acquire_events(tour)
         if receipt["status"] == "total_transport_failure":
             # An explicit empty shared result prevents the immediately-following draw stage
-            # from repeating the same 28 doomed requests. Cached draw/live artifacts remain.
+            # from repeating the same failed requests. Cached draw/live artifacts remain.
             fetched[tour] = []
             receipt["overlay"] = _overlay_receipt(d, before, [], prior_last_good)
             _write_receipt(receipt_path, receipt)
