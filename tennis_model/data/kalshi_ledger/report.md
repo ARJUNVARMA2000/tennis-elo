@@ -1,12 +1,12 @@
 # Model vs Kalshi — match-by-match scorecard
 
-_Generated 2026-12-06T10:57:52Z. Positive d = model better than Kalshi (paired per-match; SE = std/√n, tune.py convention). Kalshi price = de-vigged bid/ask mid at 08:00 UTC on match day (morning-of line — always pre-match; Kalshi's own start timestamps mutate on settled markets and cannot be trusted), from 1-min candlesticks; markets with spread > 0.10 excluded. Do not compare these numbers to the closing-line scorecard (market.json): different price time, different match mix. Live model forecasts are the latest saved snapshot at or before that quote; legacy first-sighting-only rows remain in coverage but are excluded from scoring._
+_Generated 2026-12-08T13:44:09Z. Positive d = model better than Kalshi (paired per-match; SE = std/√n, tune.py convention). Kalshi price = de-vigged bid/ask mid at 08:00 UTC on match day (morning-of line — always pre-match; Kalshi's own start timestamps mutate on settled markets and cannot be trusted), from 1-min candlesticks; markets with spread > 0.10 excluded. Do not compare these numbers to the closing-line scorecard (market.json): different price time, different match mix. Live model forecasts are the latest saved snapshot at or before that quote; legacy first-sighting-only rows remain in coverage but are excluded from scoring._
 
 ## Coverage
 
 | tour | events | matched | pending | unmatched | cancelled | ambiguous | walkovers | retirements | no price | range |
 |---|---|---|---|---|---|---|---|---|---|---|
-| atp | 2443 | 2351 | 0 | 19 | 73 | 0 | 18 | 31 | 49 | 2026-05-03..2026-11-22 |
+| atp | 2455 | 2351 | 12 | 19 | 73 | 0 | 18 | 31 | 61 | 2026-05-03..2026-12-10 |
 | wta | 2586 | 1571 | 0 | 919 | 96 | 0 | 12 | 24 | 32 | 2026-05-02..2026-11-23 |
 
 ## Headline (scored set)
