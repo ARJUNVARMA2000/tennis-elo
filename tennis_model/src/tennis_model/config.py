@@ -977,6 +977,12 @@ PLAYER_ALIASES: dict[str, str] = {
     # The same cross-source Cincinnati evidence uses ESPN's full name for the stable/archive
     # nickname. Keep the 133-match historical spelling, not the five-match live fragment.
     "catherine mcnally": "Caty Mcnally",
+    # 2026-12-15 alias-proposer: ATP’s r0l5 player page is titled Victor Hugo Remondy Pagotto, so Victor Pagotto is a shortened display variant for the same player record.
+    # https://www.atptour.com/en/players/victor-hugo-remondy-pagotto/r0l5/player-activity
+    "victor pagotto": "Victor Hugo Remondy Pagotto",
+    # 2026-12-15 alias-proposer: WTA’s official profile uses Yeonwoo Ku, while ITF coverage spells the same player as Yeon Woo Ku, so this is just a spacing variant.
+    # https://www.wtatennis.com/players/327252/yeonwoo-ku
+    "yeon woo ku": "Yeonwoo Ku",
 }
 
 
