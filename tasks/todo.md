@@ -10423,5 +10423,26 @@ unmodified master when a January match carried the previous season.
   transport, validation, immutable snapshots and the frozen benchmark intact.
 - [x] Regress both tours, check invalid links and unchanged receipts, exercise real
   fetches and run the repository checks.
-- [ ] Push to master, verify push CI and a full refresh, then check the accepted
+- [x] Push to master, verify push CI and a full refresh, then check the accepted
   Firebase release and both public benchmark reports.
+
+### Review
+
+- Both HTTPS responses had the two finalists, but the profile links used HTTP.
+  `f78ca4d` upgrades those links on the configured host during parsing. The
+  original validator still rejects HTTP in stored data. Both regression cases
+  failed before the fix. Live requests returned `unchanged` after it, and all 18
+  archived pages reproduced their saved snapshots and hashes.
+- Ruff and 2,184 local Python tests passed. [Push CI](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51844342207)
+  passed 2,183 Python tests with one skip, 375 web tests, lint, type checking,
+  build and browser checks. The quick deploy skipped acquisition as expected.
+- The [first full run](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51844978303)
+  confirmed both fetches and deployed, then flagged eight missing charting
+  downloads. All eight passed direct checks. The [full retry](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51847940216)
+  fetched all 16 charting files, closed #245, and again logged `refresh=unchanged`
+  for ATP and WTA. Optional 2025 and 2026 odds downloads still returned HTTP 403.
+- Firebase served full release `db2b228d-50bf-441d-842e-55bfdb384c51` generated
+  at 21:20:59 UTC. All 22 checks passed across 447 artifacts. Live health had no
+  findings. Both benchmark reports matched their pre-fix bytes and the manifest.
+  [Track Record](https://deuce-forecast.web.app/track/) displayed the correct
+  source, score table and graded counts for ATP (28 of 31) and WTA (45 of 46).
