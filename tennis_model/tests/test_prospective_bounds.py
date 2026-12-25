@@ -191,6 +191,7 @@ def test_cross_week_interval_keeps_score_withholds_week_block(experiment, clock)
     sunday = clock[0] + timedelta(days=(6 - clock[0].weekday()) % 7 + 7)
     start = sunday.replace(hour=23, minute=59, second=0, microsecond=0)
     scheduled = schedule(clock)
+    scheduled["matches"][0]["season"] = start.year
     scheduled["matches"][0]["earliestStartAt"] = start.isoformat()
     scheduled["matches"][0]["context"]["as_of"] = start.isoformat()
     capture(experiment, scheduled)
