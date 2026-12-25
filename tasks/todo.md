@@ -10354,7 +10354,7 @@ all 240 focused tests and lint pass with the change.
   with December's season. Reproduce on unmodified master and keep all assertions.
 - [x] Add an incident regression that preserves real results and still rejects bad
   chronology. Check the production loader, Python and web suites, lint, types and build.
-- [ ] Push the tested fix through master. Verify both refresh modes, public serving
+- [x] Push the tested fix through master. Verify both refresh modes, public serving
   and alert disposition, then record the review separately from any drift advisory.
 
 #### Source review
@@ -10389,3 +10389,28 @@ tests, TypeScript, the static build and 10 browser checks. ESLint had nine exist
 warnings and no errors. One existing date parsing warning appeared in the Python
 suite. The cross-week fixture had reproduced a missing-context rejection on
 unmodified master when a January match carried the previous season.
+
+#### Production review
+
+- [Push CI and quick refresh](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51823309507)
+  passed on `652e84f` with the isolated fixture correction in `2c7df9e`. CI passed
+  2,177 Python tests with one skipped, 375 web tests, both linters, type checking,
+  static export and 10 browser checks. With no accepted parent in cache, quick
+  rebuilt the file set from saved models. All 22 live checks passed on 443 files
+  and #243 closed automatically. Accuracy and market files awaited the full run.
+- The [full rebuild](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51825250795)
+  trained both tours, passed the gate and all 22 live checks, and closed #244.
+  Firebase served `e77f9a3f-6fb3-49e5-b7d2-b6eb4bd123b0` at 18:15:17 UTC.
+  Direct checks confirmed 447 files in the manifest and verified all five
+  evaluation file digests per tour. The live health page showed both tours passing.
+  Both Tennis Abstract benchmark acquisitions reported an informational failure.
+  The full run still published their evaluation files. No forecast-drift changes.
+- The [quick refresh after retraining](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51828448654)
+  hit both match caches and passed the integrity gate and all 22 live checks.
+  Firebase served release `83083713-2424-410c-aa36-ee5cc762d78f` at 18:24:40 UTC,
+  with the full release as parent. Both rebuilt predictor IDs and training times
+  matched. All 447 artifacts passed verification, including both tours' accuracy
+  and market files carried from full. The live metadata reported zero inversions
+  for 288,721 ATP and 129,776 WTA matches. The public dashboard and completed ATP
+  forecasts rendered in Chrome. Only completed events were in the tournament files.
+  Quick skipped benchmark acquisition, so recovery of that upstream remains unverified.
