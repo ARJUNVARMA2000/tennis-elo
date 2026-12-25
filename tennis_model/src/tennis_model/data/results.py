@@ -539,6 +539,28 @@ def _stamp_live_result_policy(tour: str, live: pd.DataFrame) -> pd.DataFrame:
     return live
 
 
+def _dedup_atp_year_boundary(df: pd.DataFrame) -> pd.DataFrame:
+    """TML's event stamp and match day can straddle New Year for the same result.
+
+    Keep the existing stats/source preference order. Only bridge a unique pair
+    of exact native records, never a season-wide player/score coincidence.
+    """
+    identity = ["tourney_id", "match_num", "winner_id", "loser_id",
+                "winner_name", "loser_name", "round", "score"]
+    eligible = df.source_kind.isin(["historical", "stats"]) & df.date.dt.month.isin([12, 1])
+    rows = df.loc[eligible, [*identity, "source_kind", "date"]].dropna()
+    copies = rows[rows.duplicated(identity, keep=False)]
+    if copies.empty:
+        return df
+    groups = copies.groupby(identity, sort=False)
+    first = groups.date.transform("min")
+    last = groups.date.transform("max")
+    same_result = (groups.date.transform("size").eq(2)
+                   & groups.source_kind.transform("nunique").eq(2)
+                   & first.dt.year.ne(last.dt.year) & (last - first).le(pd.Timedelta(days=7)))
+    return df.drop(index=copies.index[same_result & copies.duplicated(identity)])
+
+
 def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     """Concatenate historical + stats + fresh + live for a tour and de-dup.
 
@@ -666,6 +688,8 @@ def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     df = _fill_espn_id(df, df["__key"])
     df = df.assign(__hs=has_stats.astype(int)).sort_values(["__hs", "__src"], ascending=[False, True])
     df = df.drop_duplicates(subset="__key", keep="first")
+    if tour == "atp":
+        df = _dedup_atp_year_boundary(df)
     # second pass: the same ordered pair on the same calendar day in the same round is
     # one match, however the sources disagree on score formatting or event naming — keep
     # the preferred row. Round must be part of the key: archive sources stamp every match

@@ -10339,3 +10339,53 @@ all 240 focused tests and lint pass with the change.
   file digests per tour to the manifest. The 21:25:26Z generation has zero ATP
   fixtures, 10 WTA Argentina Open fixtures, the completed WTA Finals card and zero
   coverage shells. The WTA coverage and quick-path alerts closed automatically.
+
+### December 25 — ATP chronology failures (#243 and #244)
+
+- [x] Check active repairs, refresh history, both failing stacks and the current master.
+- [x] Reproduce the conflict from the current source, verify the draw and dates against
+  independent records, and identify the smallest supported correction.
+- [x] Recheck all current ATP overlays together. The first three log entries obscured
+  other conflicting dates in the Challenger feed. Verify each against its own draw
+  and dated results and preserve the distinct Tigre rematch before deduplication.
+- [x] Reconcile exact ATP archive copies across New Year where updated TML match
+  days and historical event stamps fall in different years. Test real rematches.
+- [x] Fix the independent CI fixture that schedules January's cross-week test
+  with December's season. Reproduce on unmodified master and keep all assertions.
+- [x] Add an incident regression that preserves real results and still rejects bad
+  chronology. Check the production loader, Python and web suites, lint, types and build.
+- [ ] Push the tested fix through master. Verify both refresh modes, public serving
+  and alert disposition, then record the review separately from any drift advisory.
+
+#### Source review
+
+The [2009 Challenger file](https://stats.tennismylife.org/data/2009_challenger.csv)
+dated the final one week early. That put four rounds for each finalist after the
+final. [Quick](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51802301455)
+and [full](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51737719753)
+showed just the first three. A replay with the current ATP overlays exposed four
+more misdated results and duplicate matches at New Year.
+
+| ATP draw | Result | Recorded → verified day |
+| --- | --- | --- |
+| [Santiago](https://www.protennislive.com/posting/2009/6068/mds.pdf) | Schwank over Massú, final | [2009-10-18 → 2009-10-25](https://www.biobiochile.cl/noticias/2009/10/25/nicolas-massu-no-pudo-con-argentino-schwank-y-cayo-en-final-de-copa-petrobras.shtml) |
+| [Soweto](https://www.protennislive.com/posting/2010/5055/mds.pdf) | Brown over Sluiter, QF | [2010-04-14 → 2010-04-15](https://tennissharp.com/en/tournaments/johannesburg-challenger-2010) |
+| [Tallahassee](https://www.protennislive.com/posting/2010/692/mds.pdf) | Ball over González, R16 | [2010-04-20 → 2010-04-21](https://www.tennislive.net/atp/match/carsten-ball-VS-santiago-gonzalez/tallahassee-challenger-2010/) |
+| [Tigre I](https://www.protennislive.com/posting/2026/9678/mds.pdf) | Olivieri over Ambrogi, R32, retirement | [2026-02-24 → 2026-02-17](https://www.lequipe.fr/Tennis/tigre/epreuve-simple-messieurs/annee-2026/match-direct/luciano-emanuel-ambrogi-genaro-alberto-olivieri-live/413773) |
+| [Rio](https://www.protennislive.com/posting/2026/3181/mds.pdf) | Villanueva over Gómez, SF, retirement | [2026-12-05 → 2026-12-12](https://deportv.gob.ar/tenis/gonzalo-villanueva-vencio-gomez-metio-final-challenger-rio-janeiro-nid:19691) |
+
+Correcting the raw stamps before same-day deduplication preserves the separate
+[Tigre II](https://www.protennislive.com/posting/2026/9695/mds.pdf) 7-5 6-1 result.
+The [historical archive](https://github.com/Tennismylife/TML-Database/blob/master/2019.csv)
+and [TML overlay](https://stats.tennismylife.org/data/2019.csv) also placed identical
+results in different calendar years. Brisbane match 3 has the same event, player IDs,
+round and score on December 31 and January 1. In the local replay 140 exact copies
+across 11 editions met the one-week, two-source rule. Both cold and cached loads
+passed chronology on 288,723 rows, with 31 results in each of the six Challenger
+draws above. The failing full job stopped before fitting a predictor.
+
+Local checks passed on the proposed tree with 2,178 Python tests, Ruff, 375 web
+tests, TypeScript, the static build and 10 browser checks. ESLint had nine existing
+warnings and no errors. One existing date parsing warning appeared in the Python
+suite. The cross-week fixture had reproduced a missing-context rejection on
+unmodified master when a January match carried the previous season.

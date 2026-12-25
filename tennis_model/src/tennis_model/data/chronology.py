@@ -94,10 +94,11 @@ def _wta_evidence(root_text, fingerprint):
 
 
 def annotate_sources(frame, tour):
-    """Attach evidence without changing date or dedup membership; called before selection."""
+    """Preserve raw dates and attach timing evidence before source selection."""
     out = frame.copy()
     out['recorded_date'] = out['date']
     out['recorded_event_id'] = out.tourney_id
+    out['date_correction'] = None
     out['date_basis'] = 'unknown'
     for c in TIMING_COLUMNS:
         if c not in out:
@@ -108,6 +109,19 @@ def annotate_sources(frame, tour):
     live = out.source_kind.eq('live') & out.espn_id.notna()
     out.loc[live, 'played_date'] = out.loc[live, 'date']
     out.loc[live, 'date_evidence'] = 'espn-competition-local-date'
+    if tour == 'atp':
+        # Correct both TML copies before same-day dedup. The two Tigre R32s
+        # would otherwise share a day and erase a real rematch.
+        candidates = out.loc[out.source_kind.isin(['lower', 'stats']) & out.played_date.isna()
+                             & out.tourney_id.isin([r[0] for r in config.ATP_MATCH_DATE_REPAIRS])]
+        for eid, stamp, rnd, winner, loser, score, day in config.ATP_MATCH_DATE_REPAIRS:
+            mask = (candidates.tourney_id.eq(eid) & candidates.recorded_date.eq(pd.Timestamp(stamp))
+                    & candidates['round'].eq(rnd) & candidates.winner_name.eq(winner)
+                    & candidates.loser_name.eq(loser) & candidates.score.eq(score))
+            idx = candidates.index[mask]
+            out.loc[idx, ['date', 'played_date']] = pd.Timestamp(day)
+            out.loc[idx, 'date_correction'] = 'exact-result-played-date'
+            out.loc[idx, 'date_evidence'] = f'reviewed-atp-match:{eid}:{day}'
     if tour == 'wta':
         root = config.stats_dir('wta') / '_httpcache'
         evidence = _wta_evidence(str(root), _cache_fingerprint(root))
@@ -156,7 +170,6 @@ def carry_timing_evidence(frame, match_keys):
 def resolve_dates(frame, tour):
     """Apply reviewed repairs after dedup; preserve every selected match and original value."""
     out = frame.copy()
-    out['date_correction'] = None
     if tour == 'atp':
         for eid, (start, end, alternate) in config.ATP_EVENT_START_REPAIRS.items():
             mask = out.tourney_id.eq(eid) & out.recorded_date.isin(pd.to_datetime([start, alternate])) & out.played_date.isna()

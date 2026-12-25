@@ -211,6 +211,17 @@ ATP_MATCH_EVENT_REPAIRS = (
     ('2026-416', '2026-04-13', 'ben shelton', 'emilio nava',
      '7-6,3-6,6-3', '2026-308'),
 )
+# TML Challenger dates, verified per exact result. Evidence in tasks/todo.md
+# (December 25, #243/#244). Keep RET markers and the bad stamp in the key.
+ATP_MATCH_DATE_REPAIRS = (
+    ('2009-6068', '2009-10-18', 'F', 'Eduardo Schwank', 'Nicolas Massu', '6-2 6-2', '2009-10-25'),
+    ('2010-5055', '2010-04-14', 'QF', 'Dustin Brown', 'Raemon Sluiter', '6-4 7-6(8)', '2010-04-15'),
+    ('2010-692', '2010-04-20', 'R16', 'Carsten Ball', 'Santiago Gonzalez', '4-6 6-1 6-4', '2010-04-21'),
+    ('2026-9678', '2026-02-24', 'R32', 'Genaro Alberto Olivieri', 'Luciano Emanuel Ambrogi',
+     '6-3 4-1 RET', '2026-02-17'),
+    ('2026-3181', '2026-12-05', 'SF', 'Gonzalo Villanueva', 'Federico Agustin Gomez',
+     '6-3 2-0 RET', '2026-12-12'),
+)
 # Lower-tier (challenger + qualifying) ingestion starts here: 5 warm-up years of
 # rating history before the 2010 tune window; the full 1978+ archive would double
 # the walk for matches that can no longer influence any scored year.

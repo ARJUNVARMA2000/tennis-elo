@@ -1,6 +1,7 @@
 """Known source defects and conservative evidence rules, without source downloads."""
 
 import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -14,6 +15,7 @@ from tennis_model.data.results import chronological, clean
 from tennis_model.model.features import run_context
 
 from tennis_model import config
+from tennis_model.data import results
 
 
 def rows():
@@ -116,9 +118,81 @@ def test_unresolved_chronology_stops_every_export_before_writes(monkeypatch, ful
         export.export_all('atp', frame, None, None, None, None, full=full)
 
 
-def test_captured_san_diego_editions_preserve_rows_and_reject_internal_inversions(monkeypatch):
-    from pathlib import Path
+@pytest.fixture
+def atp_sources(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, 'RAW_DIR', tmp_path / 'raw')
+    monkeypatch.setattr(results, 'NORMALIZED_HISTORY_CACHE_DIR', tmp_path / 'history')
+    monkeypatch.setattr(results, 'NORMALIZED_MATCH_CACHE_DIR', tmp_path / 'matches')
+    for directory in (config.lower_dir, config.stats_dir, config.historical_dir):
+        directory('atp').mkdir(parents=True)
 
+
+def test_reviewed_challenger_dates_preserve_draw_and_rematches(atp_sources):
+    fixture = pd.read_csv(Path(__file__).parent / 'fixtures/atp_challenger_dates.csv')
+    fixture.to_csv(config.lower_dir('atp') / 'challenger.csv', index=False)
+    fixture[fixture.tourney_date.ge(20260101)].to_csv(
+        config.stats_dir('atp') / '2026_challenger.csv', index=False)
+
+    frame = results.load_matches('atp')
+    assert len(frame) == len(fixture)
+    santiago = frame[frame.event_edition.eq('atp:2009:2009-6068')]
+    assert len(santiago) == 31
+    with pytest.raises(ValueError, match='Eduardo Schwank'):
+        require_chronology(santiago.assign(date=santiago.recorded_date))
+    require_chronology(frame)
+    final = santiago.iloc[-1]
+    assert final['round'] == 'F'
+    assert final.recorded_date == pd.Timestamp('2009-10-18')
+    changed = frame[frame.date.ne(frame.recorded_date)]
+    assert list(zip(changed.tourney_id, changed['round'], changed.date.dt.strftime('%Y-%m-%d'))) == [
+        ('2009-6068', 'F', '2009-10-25'), ('2010-5055', 'QF', '2010-04-15'),
+        ('2010-692', 'R16', '2010-04-21'), ('2026-9678', 'R32', '2026-02-17'),
+        ('2026-3181', 'SF', '2026-12-12')]
+    assert changed.date.eq(changed.played_date).all() and changed.date.eq(changed.stats_available_at).all()
+    assert changed.date_basis.eq('played_date').all()
+    assert changed.date_evidence.str.startswith('reviewed-atp-match:').all()
+    tigre = frame[frame.loser_name.eq('Luciano Emanuel Ambrogi')]
+    assert list(tigre.score) == ['6-3 4-1 RET', '7-5 6-1']
+    assert list(tigre.date.dt.day) == [17, 24]
+
+
+def test_santiago_repair_leaves_other_results_and_known_dates_alone():
+    raw = rows().iloc[:1].assign(tourney_id='2009-6068', source_kind='lower',
+        date=pd.Timestamp('2009-10-18'), round='F', winner_name='Eduardo Schwank',
+        loser_name='Nicolas Massu', score='6-2 6-2')
+    for change in (dict(tourney_id='2009-3406'), dict(round='SF'), dict(score='6-2 6-2 RET'),
+                   dict(winner_name='Other'), dict(loser_name='Other'), dict(source_kind='live'),
+                   dict(date=pd.Timestamp('2009-10-25'))):
+        other = annotate_sources(raw.assign(**change), 'atp')
+        assert resolve_dates(other, 'atp').date_correction.isna().all()
+    known = raw.assign(played_date=pd.Timestamp('2009-10-24'), date_evidence='independent')
+    fixed = resolve_dates(annotate_sources(known, 'atp'), 'atp')
+    assert fixed.date.iloc[0] == pd.Timestamp('2009-10-24')
+    assert fixed.date_evidence.iloc[0] == 'independent'
+
+
+def test_brisbane_new_year_copies_do_not_repeat_rounds(atp_sources):
+    stats = pd.DataFrame([
+        (3, 'R32', 'P09Z', 'Alexei Popyrin', '6-2 6-2', 20190101),
+        (14, 'R16', 'TC61', 'Jordan Thompson', '6-4 6-2', 20190102),
+    ], columns=['match_num', 'round', 'loser_id', 'loser_name', 'score', 'tourney_date']).assign(
+        tourney_id='2019-339', tourney_name='Brisbane', surface='Hard', winner_name='Alex de Minaur', winner_id='DH58')
+    stats.assign(tourney_date=20181231).to_csv(config.historical_dir('atp') / '2019.csv', index=False)
+    stats.to_csv(config.stats_dir('atp') / '2019.csv', index=False)
+    matches = results.load_matches('atp')
+    require_chronology(matches)
+    assert list(matches['round']) == ['R32', 'R16']
+    assert matches.source_kind.eq('historical').all()
+
+    first = matches.iloc[:1]
+    overlay = first.assign(source_kind='stats', date=pd.Timestamp('2019-01-01'))
+    for change in (dict(tourney_id='2019-451'), dict(winner_id=None), dict(match_num=4),
+                   dict(score='6-2 6-1'), dict(date=pd.Timestamp('2019-02-01'))):
+        distinct = pd.concat([first, overlay.assign(**change)], ignore_index=True)
+        assert len(results._dedup_atp_year_boundary(distinct)) == 2
+
+
+def test_captured_san_diego_editions_preserve_rows_and_reject_internal_inversions(monkeypatch):
     from tennis_model.data.chronology import round_date_inversions
     frame = pd.read_csv(Path(__file__).parent / 'fixtures/september29_san_diego.csv')
     frame['date'] = pd.to_datetime(frame.tourney_date.astype(str), format='%Y%m%d')
