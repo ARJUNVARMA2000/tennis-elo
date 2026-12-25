@@ -139,6 +139,47 @@ def test_parse_supports_wta_and_later_winner_only_table():
     assert snapshot["players"][1]["entry"] == "WC"
 
 
+@pytest.mark.parametrize("source", [ATP, WTA])
+def test_legacy_profile_links_do_not_create_a_new_forecast(tmp_path, source):
+    html = _fixture(source, ("W",), [
+        _row(source, "First Player", "USA", ("100.0",), absolute=True),
+        _row(source, "Other Player", "CZE", ("0.0",), absolute=True),
+    ])
+    original = ta.parse_forecast_html(html, source, captured_at=_time())
+    saved = ta.store_snapshot(tmp_path, source, original, html.encode())
+    latest = saved.latest_path.read_bytes()
+    legacy = html.replace("https://", "http://")
+
+    def opener(request, timeout):
+        assert request.full_url == source.url
+        return _Response(legacy.encode())
+
+    result = ta.refresh_snapshot(tmp_path, source, opener=opener, clock=lambda: _time(1))
+    assert result.status == "unchanged"
+    assert result.write.normalized_sha256 == saved.normalized_sha256
+    assert saved.latest_path.read_bytes() == latest
+    assert saved.raw_path.read_bytes() == html.encode()
+
+    # Only raw page input gets normalized. Stored evidence must still be HTTPS.
+    original["players"][0]["href"] = original["players"][0]["href"].replace("https:", "http:")
+    with pytest.raises(ta.ForecastParseError, match="invalid player profile href"):
+        ta.validate_forecast(original, source)
+
+
+@pytest.mark.parametrize("href", [
+    "http://www.tennisabstract.com.example.org/cgi-bin/player.cgi?p=AlphaOne",
+    "http://www.tennisabstract.com/cgi-bin/wplayer.cgi?p=AlphaOne",
+    "http://www.tennisabstract.com/cgi-bin/player.cgi?p=",
+    "ftp://www.tennisabstract.com/cgi-bin/player.cgi?p=AlphaOne",
+])
+def test_invalid_player_links_still_rejected(href):
+    html = _reduced_html().replace(
+        "https://www.tennisabstract.com/cgi-bin/player.cgi?p=AlphaOne", href
+    )
+    with pytest.raises(ta.ForecastParseError, match="3 players"):
+        ta.parse_forecast_html(html, ATP)
+
+
 def test_parse_accepts_current_128_by_7_rounded_table():
     snapshot = ta.parse_forecast_html(_full_128_html(), ATP)
 

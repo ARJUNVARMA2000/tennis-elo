@@ -10414,3 +10414,14 @@ unmodified master when a January match carried the previous season.
   for 288,721 ATP and 129,776 WTA matches. The public dashboard and completed ATP
   forecasts rendered in Chrome. Only completed events were in the tournament files.
   Quick skipped benchmark acquisition, so recovery of that upstream remains unverified.
+
+## 2026-12-25 — Restore Tennis Abstract benchmark acquisition on both tours
+
+- [x] Distinguish a skipped quick refresh from a full acquisition. Reproduce both
+  failures against the configured HTTPS pages and compare the last good captures.
+- [x] Normalize legacy Tennis Abstract profile links at HTML ingestion. Keep HTTPS
+  transport, validation, immutable snapshots and the frozen benchmark intact.
+- [x] Regress both tours, check invalid links and unchanged receipts, exercise real
+  fetches and run the repository checks.
+- [ ] Push to master, verify push CI and a full refresh, then check the accepted
+  Firebase release and both public benchmark reports.

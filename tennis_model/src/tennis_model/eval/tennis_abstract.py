@@ -183,8 +183,12 @@ class _ForecastTableParser(HTMLParser):
             row.cells.append(cell)
             self._cell_stack.append((row, cell))
         elif tag == "a" and self._cell_stack:
-            href = dict(attrs).get("href") or ""
-            anchor = _Anchor(href=href.strip(), text=[])
+            href = (dict(attrs).get("href") or "").strip()
+            # Some HTTPS draw pages emit legacy HTTP profile links. Canonicalize
+            # only the configured host before validating and hashing the rows.
+            if href.startswith(f"http://{urlparse(self.source.url).netloc}/"):
+                href = "https://" + href.removeprefix("http://")
+            anchor = _Anchor(href=href, text=[])
             self._cell_stack[-1][1].anchors.append(anchor)
             self._anchor_stack.append(anchor)
         elif tag == "br" and self._cell_stack:
