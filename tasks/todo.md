@@ -10446,3 +10446,31 @@ unmodified master when a January match carried the previous season.
   findings. Both benchmark reports matched their pre-fix bytes and the manifest.
   [Track Record](https://deuce-forecast.web.app/track/) displayed the correct
   source, score table and graded counts for ATP (28 of 31) and WTA (45 of 46).
+
+## 2026-12-26 — Verify WTA statistics recovery for #246
+
+- [x] Match the alert to the failed full job, identify the strict failures and
+  check whether a later run exercised the same downloads.
+- [x] Test the current-season WTA catalogue through the existing client.
+- [x] Run the normal full refresh on master with all checks enabled. Investigate
+  further if the failure persists and change code only for a demonstrated defect.
+- [x] Verify both tours' retraining, the accepted live release and the full
+  pipeline incident status. Record any remaining advisories.
+
+### Review
+
+- The [failed job](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51914911188/job/160508435721)
+  reported one critical failure. The WTA statistics client exhausted five
+  attempts on `/tournaments/` with HTTP 401. All 16 charting files downloaded.
+  Two later quick runs skipped that request. The unchanged client returned 123
+  events locally, and 141 download, WTA, cache and workflow tests passed.
+- The [full retry](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/51982694124)
+  on `ce3ff3c` passed strict downloads. The three recent WTA events added no
+  rows, matching the previous successful full run (2,475 main and 3,775 lower).
+  Both tours retrained, the integrity gate passed and GitHub closed #246.
+  The 401 did not recur. Its upstream cause is unknown. No code changes.
+- Firebase served full release `fb10ab66-78bd-4634-b116-d9d7cf5647c7` generated
+  at 17:41:53 UTC. All 22 checks passed across 447 artifacts. Direct checks
+  confirmed both new model IDs, zero chronology inversions, unchanged Tennis
+  Abstract reports and no health findings. Optional 2025–26 odds spreadsheets
+  still returned HTTP 403 for both tours. Valuebetennis 2025 failed its date check.
