@@ -10474,3 +10474,57 @@ unmodified master when a January match carried the previous season.
   confirmed both new model IDs, zero chronology inversions, unchanged Tennis
   Abstract reports and no health findings. Optional 2025–26 odds spreadsheets
   still returned HTTP 403 for both tours. Valuebetennis 2025 failed its date check.
+
+## 2026-12-29 — ATP Champaign chronology (#248 and #249)
+
+- [x] Confirm both alerts, failed full and quick jobs, current issues and master.
+- [x] Compare the ATP source copies, selected rows and cache paths. Check the
+  complete inversion list and verify the draw and dates independently.
+- [x] Address the additional blockers in the fresh TML backfill. Verify every
+  affected match against the nine draws, including the two San Marino results
+  attributed to the wrong French player, without introducing a global alias.
+- [x] Reproduce the defect, add a focused regression and repair only the proven
+  conflict. Preserve prior repairs and strict chronology on cold and cached loads.
+- [ ] Run the repository checks and push the tested change through master.
+- [ ] Verify push CI, both refresh modes, retraining, Firebase serving and incident
+  closure. Record any remaining advisories.
+
+### Source review
+
+The [full job](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52493300392)
+rebuilt ATP matches and cached them before the chronology check stopped feature
+construction. The [next quick run](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52537361512)
+and [its successor](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52581826197)
+hit that cache. No predictor was fitted on the rejected rows.
+
+Both copies of the [2025 TML file](https://stats.tennismylife.org/data/2025_challenger.csv)
+had the same bytes locally. Compared with the December 25 capture, all 31
+[Champaign results](https://www.protennislive.com/posting/2025/637/mds.pdf)
+agreed on round, players and score. Seven R16s, three QFs and one SF reverted to
+November 10. [Daily results](https://canaltenis.com/resultados-atp-challenger-champaign-2025/)
+confirm November 12–15. The official draw confirms Cassone's 7-6(4) set against
+Rosenkranz. The logged November 11 first rounds are unchanged.
+
+A fresh pull of all 18 stats and 43 lower files also included nine draws absent
+from the December 25 capture. These appeared in the local replay, outside the
+three examples printed by CI. Sixteen results in those draws carried end-of-event
+dates, including four feeder matches that would still be wrong after fixing only
+the reported inversions. The regression fixtures preserve both stamps.
+
+| Official draw | Dated evidence for the affected results |
+| --- | --- |
+| [Fergana](https://www.protennislive.com/posting/2011/603/mds.pdf) | May 2011, [Gasparyan 16](https://www.tennisexplorer.com/player/muzaev/?annual=2011), [Jun 17](https://tennissharp.com/en/tournaments/fergana-challenger-2011/results/2), [Matsukevich 16, 18 and 19](https://www.tennislive.net/atp/match/dieter-kindlmann-VS-denis-matsukevitch/gerry-weber-open-halle-2011/) |
+| [Manta](https://www.protennislive.com/posting/2011/2121/mds.pdf) | [Barrientos, July 19, 2011](https://www.tennislive.net/atp/match/juan-sebastian-cabal-VS-nicolas-barrientos/medellin-challenger-2012/) |
+| [St. Rémy](https://www.protennislive.com/posting/2011/6014/mds.pdf) | [Matsukevich, September 7 and 8, 2011](https://www.tennisexplorer.com/st-remy-challenger/2011/atp-men/) |
+| [Bordeaux](https://www.protennislive.com/posting/2013/3824/mds.pdf) | [Bagnis, May 14, 2013](https://noproxy.tennisexplorer.com/match-detail/?id=1073978) |
+| [Orléans](https://www.protennislive.com/posting/2014/2273/mds.pdf) | [Brown, September 23, 2014](https://en.tennistemple.com/match/matsukevich-brown-orleans-2014/197072/) |
+| [Sibiu](https://www.protennislive.com/posting/2015/6590/mds.pdf) | [Apostol, September 22, 2015](https://www.digisport.ro/tenis/crivoi-ungur-si-apostol-s-au-calificat-in-optimile-turneului-challenger-sibiu-open-189350) |
+| [Andria](https://www.protennislive.com/posting/2017/6911/mds.pdf) | [Setkic, November 21, 2017](https://www.tennislive.net/atp/denis-matsukevitch/) |
+| [Oeiras](https://www.protennislive.com/posting/2023/9514/mds.pdf) | April 2023, [Diez over João Sousa on 18](https://www.raquetc.com/2023/04/18/joao-sousa-eliminado-na-primeira-ronda-do-oeiras-open-125/) and [Pedro Sousa over Diez on 22](https://www.raquetc.com/2023/04/22/pedro-sousa-vinga-joao-sousa-e-apura-se-para-as-meias-finais-do-oeiras-open-125/) |
+| [San Marino](https://www.protennislive.com/posting/2023/9540/mds.pdf) | August 2023, [Jacquet over Cobolli on 1](https://www.lequipe.fr/Tennis/saint-marin/epreuve-simple-messieurs/annee-2023/match-direct/kyrian-jacquet-flavio-cobolli-live/344286) and [Fatic over Jacquet on 2](https://www.tennisexplorer.com/match-detail/?id=2418657) |
+
+San Marino slot 15 was [Kyrian Jacquet](https://www.atptour.com/en/players/kyrian-jacquet/j0az/overview).
+Only those two exact TML results replace J557 with J0AZ and discard Jacq's
+personal fields before normal bio backfill. No global alias or gate change.
+The local before/after replay retained 299,691 matches and all five earlier
+date repairs. Inversions fell from 21 to zero on rebuild and cache hit.

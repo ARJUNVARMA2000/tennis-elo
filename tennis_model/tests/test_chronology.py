@@ -156,6 +156,61 @@ def test_reviewed_challenger_dates_preserve_draw_and_rematches(atp_sources):
     assert list(tigre.date.dt.day) == [17, 24]
 
 
+def test_champaign_preserves_first_round_and_restores_later_days(atp_sources):
+    # Both TML feeds moved 11 later matches to opening day, including matches
+    # where neither player had a later R32 date to trip the chronology guard.
+    fixture = pd.read_csv(Path(__file__).parent / 'fixtures/champaign_2025.csv')
+    expected = pd.to_datetime(fixture.pop('expected_date'))
+    for directory in (config.stats_dir, config.lower_dir):
+        fixture.to_csv(directory('atp') / '2025_challenger.csv', index=False)
+
+    frame = results.load_matches('atp')
+    require_chronology(frame)
+    ordered = frame.sort_values('match_num').reset_index(drop=True)
+    assert len(ordered) == 31
+    for col in ('winner_name', 'loser_name', 'round', 'score'):
+        assert ordered[col].tolist() == fixture[col].tolist()
+    assert ordered.recorded_date.eq(pd.to_datetime(fixture.tourney_date, format='%Y%m%d')).all()
+    assert ordered.date.eq(expected).all()
+    repaired = ordered[ordered.date_correction.notna()]
+    assert repaired['round'].value_counts().to_dict() == {'R16': 7, 'QF': 3, 'SF': 1}
+    assert repaired.stats_available_at.eq(repaired.date).all()
+    with pytest.raises(ValueError, match='Aidan McHugh'):
+        require_chronology(frame.assign(date=frame.recorded_date))
+    pd.testing.assert_frame_equal(results.load_matches('atp'), frame)
+
+
+def test_backfilled_challengers_keep_each_result_and_correct_san_marino_only(atp_sources):
+    fixture = pd.read_csv(Path(__file__).parent / 'fixtures/challenger_backfill_dates.csv')
+    keys = ['tourney_id', 'match_num']
+    expected = pd.to_datetime(fixture.set_index(keys).expected_date).sort_index()
+    raw = fixture.drop(columns='expected_date')
+    raw.loc[raw.winner_id.eq('J557'), ['winner_hand', 'winner_rank']] = ['L', 1600]
+    raw.loc[raw.loser_id.eq('J557'), ['loser_ht', 'loser_age']] = [178, 30.738]
+    raw.to_csv(config.lower_dir('atp') / 'challenger.csv', index=False)
+    raw[raw.tourney_date.ge(20230101)].to_csv(config.stats_dir('atp') / '2023_challenger.csv', index=False)
+
+    frame = results.load_matches('atp')
+    require_chronology(frame)
+    assert frame.set_index(keys).date.sort_index().eq(expected).all()
+    assert len(frame) == len(raw)
+    assert frame.date.eq(frame.played_date).all() and frame.date.eq(frame.stats_available_at).all()
+    first, second = frame[frame.tourney_id.eq('2023-9540')].itertuples()
+    assert first.winner_name == second.loser_name == 'Kyrian Jacquet'
+    assert first.winner_id == second.loser_id == 'J0AZ'
+    assert pd.isna(first.winner_hand) and pd.isna(first.winner_rank)
+    assert pd.isna(second.loser_ht) and pd.isna(second.loser_age)
+
+    # Jacq is a distinct player. Neither a similar result nor another event is evidence.
+    sample = raw[raw.winner_id.eq('J557')]
+    others = pd.concat([sample.assign(tourney_id='2023-other', tourney_date=20230901),
+                        sample.assign(score='6-3 4-6 6-2')])
+    others.to_csv(config.lower_dir('atp') / 'challenger.csv', index=False)
+    uncorrected = results.load_matches('atp')
+    jacq = uncorrected[uncorrected.winner_id.eq('J557')]
+    assert len(jacq) == 2 and jacq.winner_name.eq('Gregoire Jacq').all()
+
+
 def test_santiago_repair_leaves_other_results_and_known_dates_alone():
     raw = rows().iloc[:1].assign(tourney_id='2009-6068', source_kind='lower',
         date=pd.Timestamp('2009-10-18'), round='F', winner_name='Eduardo Schwank',

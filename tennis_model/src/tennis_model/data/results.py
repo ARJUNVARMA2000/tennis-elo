@@ -561,6 +561,25 @@ def _dedup_atp_year_boundary(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop(index=copies.index[same_result & copies.duplicated(identity)])
 
 
+def _repair_san_marino_entrant(df: pd.DataFrame) -> None:
+    """Correct two TML results in place before keying dates or duplicates (#248/#249)."""
+    # The official 2023 draw lists Kyrian Jacquet in slot 15. Gregoire Jacq is
+    # a different player, so neither his identity nor his bio can be reused.
+    draw = df.loc[df.tourney_id.eq('2023-9540') & df.source_kind.isin(['stats', 'lower'])]
+    for side, rnd, winner, loser, score in (
+        ('winner', 'R32', 'Gregoire Jacq', 'Flavio Cobolli', '6-3 4-6 6-1'),
+        ('loser', 'R16', 'Nerman Fatic', 'Gregoire Jacq', '7-5 6-4'),
+    ):
+        mask = (draw['round'].eq(rnd) & draw.winner_name.eq(winner) & draw.loser_name.eq(loser)
+                & draw.score.eq(score) & draw[f'{side}_id'].eq('J557'))
+        idx = draw.index[mask]
+        if len(idx):
+            df.loc[idx, f'{side}_name'] = 'Kyrian Jacquet'
+            df.loc[idx, f'{side}_id'] = 'J0AZ'
+            for field in ('hand', 'ht', 'ioc', 'age', 'rank', 'rank_points'):
+                df.loc[idx, f'{side}_{field}'] = pd.NA
+
+
 def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     """Concatenate historical + stats + fresh + live for a tour and de-dup.
 
@@ -614,6 +633,8 @@ def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     df = df[df["date"].notna() & df["winner_name"].notna() & df["loser_name"].notna()].copy()
     df = _repair_corrupt_final_years(df)
     df = _drop_impossible_dates(df)
+    if tour == 'atp':
+        _repair_san_marino_entrant(df)
     df = _canonicalize_names(df)
     df = apply_quarantines(df, tour)
     df = _reconcile_exact_live_result(df)

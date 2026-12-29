@@ -212,11 +212,41 @@ ATP_MATCH_EVENT_REPAIRS = (
      '7-6,3-6,6-3', '2026-308'),
 )
 # TML Challenger dates, verified per exact result. Evidence in tasks/todo.md
-# (December 25, #243/#244). Keep RET markers and the bad stamp in the key.
+# (December 25, #243/#244 and December 29, #248/#249). Keep RET markers and
+# the bad stamp in the key so corrected feeds pass through unchanged.
 ATP_MATCH_DATE_REPAIRS = (
     ('2009-6068', '2009-10-18', 'F', 'Eduardo Schwank', 'Nicolas Massu', '6-2 6-2', '2009-10-25'),
     ('2010-5055', '2010-04-14', 'QF', 'Dustin Brown', 'Raemon Sluiter', '6-4 7-6(8)', '2010-04-15'),
     ('2010-692', '2010-04-20', 'R16', 'Carsten Ball', 'Santiago Gonzalez', '4-6 6-1 6-4', '2010-04-21'),
+    # Newly backfilled draws with earlier rounds stamped at the end of the event.
+    ('2011-603', '2011-05-21', 'R32', 'Woong-Sun Jun', 'Abduvoris Saitmukhamedov', '6-3 6-0', '2011-05-17'),
+    ('2011-603', '2011-05-21', 'R32', 'Ervand Gasparyan', 'Richard Muzaev', '7-6(3) 6-7(2) 6-4', '2011-05-16'),
+    ('2011-603', '2011-05-21', 'R32', 'Denis Matsukevich', 'Vitali Reshetnikov', '3-6 6-3 6-0', '2011-05-16'),
+    ('2011-603', '2011-05-21', 'R16', 'Denis Matsukevich', 'Mikhail Vasiliev', '7-5 6-3', '2011-05-18'),
+    ('2011-603', '2011-05-21', 'QF', 'Yuichi Sugita', 'Denis Matsukevich', '6-3 6-2', '2011-05-19'),
+    ('2011-2121', '2011-07-23', 'R32', 'Nicolas Barrientos', 'Mauricio Echazu', '6-3 6-4', '2011-07-19'),
+    ('2011-6014', '2011-09-11', 'R32', 'Denis Matsukevich', 'David Rice', '7-6(2) 6-2', '2011-09-07'),
+    ('2011-6014', '2011-09-11', 'R16', 'Edouard Roger-Vasselin', 'Denis Matsukevich', '6-4 6-4', '2011-09-08'),
+    ('2013-3824', '2013-05-19', 'R32', 'Facundo Bagnis', 'Michal Przysiezny', '7-6(3) 7-5', '2013-05-14'),
+    ('2014-2273', '2014-09-28', 'R32', 'Dustin Brown', 'Denis Matsukevich', '2-6 6-3 6-4', '2014-09-23'),
+    ('2015-6590', '2015-09-27', 'R32', 'Andrei Stefan Apostol', 'Marc Giner', '6-3 1-6 7-5', '2015-09-22'),
+    ('2017-6911', '2017-11-26', 'R32', 'Aldin Setkic', 'Denis Matsukevich', '6-4 6-3', '2017-11-21'),
+    ('2023-9514', '2023-04-23', 'R32', 'Steven Diez', 'Joao Sousa', '6-1 6-3', '2023-04-18'),
+    ('2023-9514', '2023-04-23', 'QF', 'Pedro Sousa', 'Steven Diez', '7-5 3-6 6-3', '2023-04-22'),
+    ('2023-9540', '2023-08-06', 'R32', 'Kyrian Jacquet', 'Flavio Cobolli', '6-3 4-6 6-1', '2023-08-01'),
+    ('2023-9540', '2023-08-06', 'R16', 'Nerman Fatic', 'Kyrian Jacquet', '7-5 6-4', '2023-08-02'),
+    # Champaign: only these later rounds reverted to the opening Monday.
+    ('2025-637', '2025-11-10', 'R16', 'Murphy Cassone', 'Aidan McHugh', '1-6 7-6(0) 6-3', '2025-11-12'),
+    ('2025-637', '2025-11-10', 'R16', 'Mats Rosenkranz', 'Adhithya Ganesan', '6-1 6-2', '2025-11-12'),
+    ('2025-637', '2025-11-10', 'R16', 'Taym Al Azmeh', 'Andres Martin', '6-4 7-5', '2025-11-13'),
+    ('2025-637', '2025-11-10', 'R16', 'Stefan Kozlov', 'Tyler Zink', '6-3 6-3', '2025-11-13'),
+    ('2025-637', '2025-11-10', 'R16', 'Alex Martinez', 'Adam Jilly', '6-3 6-2', '2025-11-12'),
+    ('2025-637', '2025-11-10', 'R16', 'Kenta Miyoshi', 'Micah Braswell', '2-6 6-0 6-3', '2025-11-13'),
+    ('2025-637', '2025-11-10', 'R16', 'Cedrik-Marcel Stebe', 'Jay Friend', '7-6(6) 7-5', '2025-11-12'),
+    ('2025-637', '2025-11-10', 'QF', 'Murphy Cassone', 'Mats Rosenkranz', '7-6(4) 6-3', '2025-11-14'),
+    ('2025-637', '2025-11-10', 'QF', 'Kenta Miyoshi', 'Taym Al Azmeh', '7-5 6-2', '2025-11-14'),
+    ('2025-637', '2025-11-10', 'QF', 'Cedrik-Marcel Stebe', 'Alex Martinez', '3-6 6-3 7-5', '2025-11-14'),
+    ('2025-637', '2025-11-10', 'SF', 'Murphy Cassone', 'Kenta Miyoshi', '6-2 2-6 6-4', '2025-11-15'),
     ('2026-9678', '2026-02-24', 'R32', 'Genaro Alberto Olivieri', 'Luciano Emanuel Ambrogi',
      '6-3 4-1 RET', '2026-02-17'),
     ('2026-3181', '2026-12-05', 'SF', 'Gonzalo Villanueva', 'Federico Agustin Gomez',

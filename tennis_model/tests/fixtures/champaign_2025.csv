@@ -1,0 +1,32 @@
+tourney_id,tourney_name,surface,tourney_level,tourney_date,match_num,winner_name,loser_name,score,round,expected_date
+2025-637,Champaign,Hard,C,20251111,1,Cedrik-Marcel Stebe,Nicolas Mejia,7-6(5) 6-3,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,2,Micah Braswell,Johannus Monday,7-6(8) 6-4,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251112,4,Darwin Blanch,Mitchell Krueger,6-3 7-6(5),R32,2025-11-12
+2025-637,Champaign,Hard,C,20251110,5,Murphy Cassone,Hoyoung Roh,6-0 6-2,R32,2025-11-10
+2025-637,Champaign,Hard,C,20251111,6,Mats Rosenkranz,Pablo Martinez Gomez,6-3 6-3,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,7,Andres Martin,Ryan Fishback,6-3 7-6(4),R32,2025-11-11
+2025-637,Champaign,Hard,C,20251110,8,Alex Martinez,Saba Purtseladze,7-5 3-6 7-6(7),R32,2025-11-10
+2025-637,Champaign,Hard,C,20251111,9,Tyler Zink,Shunsuke Mitsui,7-6(5) 6-1,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,10,Taym Al Azmeh,Sasha Colleu,6-2 6-7(5) 6-1,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,11,Arda Azkara,Lui Maxted,6-3 6-4,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251110,12,Jay Friend,Alfredo Perez,6-4 5-7 6-3,R32,2025-11-10
+2025-637,Champaign,Hard,C,20251110,13,Adhithya Ganesan,Oliver Okonkwo,6-3 7-5,R32,2025-11-10
+2025-637,Champaign,Hard,C,20251110,14,Adam Jilly,Keegan Smith,6-4 6-2,R32,2025-11-10
+2025-637,Champaign,Hard,C,20251111,15,Stefan Kozlov,Leo Borg,6-1 6-0,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,16,Aidan McHugh,Jeremy Zhang,6-7(5) 6-3 7-5,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251111,17,Kenta Miyoshi,Quinn Vandecasteele,6-3 7-5,R32,2025-11-11
+2025-637,Champaign,Hard,C,20251110,18,Murphy Cassone,Aidan McHugh,1-6 7-6(0) 6-3,R16,2025-11-12
+2025-637,Champaign,Hard,C,20251110,20,Mats Rosenkranz,Adhithya Ganesan,6-1 6-2,R16,2025-11-12
+2025-637,Champaign,Hard,C,20251110,22,Taym Al Azmeh,Andres Martin,6-4 7-5,R16,2025-11-13
+2025-637,Champaign,Hard,C,20251110,24,Stefan Kozlov,Tyler Zink,6-3 6-3,R16,2025-11-13
+2025-637,Champaign,Hard,C,20251113,26,Darwin Blanch,Arda Azkara,6-3 6-4,R16,2025-11-13
+2025-637,Champaign,Hard,C,20251110,27,Alex Martinez,Adam Jilly,6-3 6-2,R16,2025-11-12
+2025-637,Champaign,Hard,C,20251110,29,Kenta Miyoshi,Micah Braswell,2-6 6-0 6-3,R16,2025-11-13
+2025-637,Champaign,Hard,C,20251110,31,Cedrik-Marcel Stebe,Jay Friend,7-6(6) 7-5,R16,2025-11-12
+2025-637,Champaign,Hard,C,20251110,33,Murphy Cassone,Mats Rosenkranz,7-6(4) 6-3,QF,2025-11-14
+2025-637,Champaign,Hard,C,20251114,35,Stefan Kozlov,Darwin Blanch,6-2 6-7(7) 6-3,QF,2025-11-14
+2025-637,Champaign,Hard,C,20251110,36,Kenta Miyoshi,Taym Al Azmeh,7-5 6-2,QF,2025-11-14
+2025-637,Champaign,Hard,C,20251110,38,Cedrik-Marcel Stebe,Alex Martinez,3-6 6-3 7-5,QF,2025-11-14
+2025-637,Champaign,Hard,C,20251110,40,Murphy Cassone,Kenta Miyoshi,6-2 2-6 6-4,SF,2025-11-15
+2025-637,Champaign,Hard,C,20251115,42,Stefan Kozlov,Cedrik-Marcel Stebe,6-0 4-0 RET,SF,2025-11-15
+2025-637,Champaign,Hard,C,20251116,43,Stefan Kozlov,Murphy Cassone,7-6(3) 7-5,F,2025-11-16

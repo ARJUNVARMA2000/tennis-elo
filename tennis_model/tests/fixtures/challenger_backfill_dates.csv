@@ -1,0 +1,17 @@
+tourney_id,tourney_name,surface,tourney_level,tourney_date,match_num,winner_id,winner_name,loser_id,loser_name,score,round,expected_date
+2011-603,Fergana,Hard,C,20110521,2,J263,Woong-Sun Jun,SM82,Abduvoris Saitmukhamedov,6-3 6-0,R32,2011-05-17
+2011-603,Fergana,Hard,C,20110521,3,G764,Ervand Gasparyan,MJ56,Richard Muzaev,7-6(3) 6-7(2) 6-4,R32,2011-05-16
+2011-603,Fergana,Hard,C,20110521,13,MC18,Denis Matsukevich,R927,Vitali Reshetnikov,3-6 6-3 6-0,R32,2011-05-16
+2011-603,Fergana,Hard,C,20110521,23,MC18,Denis Matsukevich,V439,Mikhail Vasiliev,7-5 6-3,R16,2011-05-18
+2011-603,Fergana,Hard,C,20110521,28,SE73,Yuichi Sugita,MC18,Denis Matsukevich,6-3 6-2,QF,2011-05-19
+2011-2121,Manta,Hard,C,20110723,5,BC76,Nicolas Barrientos,E702,Mauricio Echazu,6-3 6-4,R32,2011-07-19
+2011-6014,St. Remy,Hard,C,20110911,6,MC18,Denis Matsukevich,R923,David Rice,7-6(2) 6-2,R32,2011-09-07
+2011-6014,St. Remy,Hard,C,20110911,19,R613,Edouard Roger-Vasselin,MC18,Denis Matsukevich,6-4 6-4,R16,2011-09-08
+2013-3824,Bordeaux,Clay,C,20130519,7,BF23,Facundo Bagnis,P701,Michal Przysiezny,7-6(3) 7-5,R32,2013-05-14
+2014-2273,Orleans,Hard,C,20140928,2,BA65,Dustin Brown,MC18,Denis Matsukevich,2-6 6-3 6-4,R32,2014-09-23
+2015-6590,Sibiu,Clay,C,20150927,2,AB64,Andrei Stefan Apostol,GB71,Marc Giner,6-3 1-6 7-5,R32,2015-09-22
+2017-6911,Andria,Carpet,C,20171126,5,SF41,Aldin Setkic,MC18,Denis Matsukevich,6-4 6-3,R32,2017-11-21
+2023-9514,Oeiras 3,Clay,C,20230423,13,D916,Steven Diez,SH90,Joao Sousa,6-1 6-3,R32,2023-04-18
+2023-9514,Oeiras 3,Clay,C,20230423,28,S483,Pedro Sousa,D916,Steven Diez,7-5 3-6 6-3,QF,2023-04-22
+2023-9540,San Marino,Clay,C,20230806,8,J557,Gregoire Jacq,C0E9,Flavio Cobolli,6-3 4-6 6-1,R32,2023-08-01
+2023-9540,San Marino,Clay,C,20230806,20,F840,Nerman Fatic,J557,Gregoire Jacq,7-5 6-4,R16,2023-08-02
