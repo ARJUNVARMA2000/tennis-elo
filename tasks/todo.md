@@ -10485,8 +10485,8 @@ unmodified master when a January match carried the previous season.
   attributed to the wrong French player, without introducing a global alias.
 - [x] Reproduce the defect, add a focused regression and repair only the proven
   conflict. Preserve prior repairs and strict chronology on cold and cached loads.
-- [ ] Run the repository checks and push the tested change through master.
-- [ ] Verify push CI, both refresh modes, retraining, Firebase serving and incident
+- [x] Run the repository checks and push the tested change through master.
+- [x] Verify push CI, both refresh modes, retraining, Firebase serving and incident
   closure. Record any remaining advisories.
 
 ### Source review
@@ -10528,3 +10528,33 @@ Only those two exact TML results replace J557 with J0AZ and discard Jacq's
 personal fields before normal bio backfill. No global alias or gate change.
 The local before/after replay retained 299,691 matches and all five earlier
 date repairs. Inversions fell from 21 to zero on rebuild and cache hit.
+
+### Review
+
+- Both regression cases failed on the original code. Local verification passed
+  2,186 Python tests, Ruff, 375 web tests, TypeScript, the static build and 10
+  browser checks. ESLint had nine existing warnings and no errors. Three tests
+  that require Git metadata also passed in a clean clone after an archive-only
+  check couldn't run them.
+- [Push CI and quick refresh](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52602777146)
+  passed on `7dcd17f` with 2,185 Python tests and one skip. Quick rebuilt the ATP
+  match cache, passed the integrity gate and all 22 live checks, and closed #249.
+  With the parent manifest missing, it built release
+  `ca72fe52-1459-42b9-a2c6-86dbe678d246` from the previous models. The 443 files
+  excluded accuracy and market evaluations for both tours until retraining.
+- [Full refresh](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52605378247)
+  on the same commit passed strict downloads, trained both tours, passed the gate
+  and 22 live checks, and closed #248. Firebase served
+  `a46ed83b-af11-4400-8b3e-b8c543fe463c` generated at 20:41:02 UTC. Both model IDs
+  changed. All 447 artifacts passed verification, including the four restored
+  evaluations. Tennis Abstract returned unchanged for both tours. Optional ATP
+  and WTA odds sheets for 2025–26 returned HTTP 403 and Valuebetennis 2025 failed
+  date validation. Neither affected the integrity checks.
+- [Quick refresh after retraining](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52609858217)
+  ran on the workflow's ledger update `49b7c64`. It hit both normalized caches and
+  passed the gate and all 22 live checks. Firebase served
+  `fecc5d71-afe4-4020-9703-50fe8f381de8` at 20:46:12 UTC with the full release as
+  parent. Direct checks verified both model IDs and training times against full,
+  the manifest and all five evaluation digests per tour. The live metadata
+  reported zero inversions for 299,690 ATP and 129,756 WTA matches. Live health
+  had no findings, and both incidents remained closed.
