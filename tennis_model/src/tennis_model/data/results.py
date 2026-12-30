@@ -638,7 +638,7 @@ def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     df = _canonicalize_names(df)
     df = apply_quarantines(df, tour)
     df = _reconcile_exact_live_result(df)
-    from .chronology import annotate_sources, carry_timing_evidence, resolve_dates
+    from .chronology import annotate_sources, carry_timing_evidence, resolve_dates, restore_atp_archive_order
     df = annotate_sources(df, tour)
 
     def _fill_espn_id(frame: pd.DataFrame, k: pd.Series) -> pd.DataFrame:
@@ -708,6 +708,9 @@ def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
     # prefer rows that have stats, then the earlier (cleaner) source
     df = _fill_espn_id(df, df["__key"])
     df = df.assign(__hs=has_stats.astype(int)).sort_values(["__hs", "__src"], ascending=[False, True])
+    if tour == "atp":
+        # Preserve both copies for timing only. Neither dedup pass changes its keys or preference.
+        copies = df.loc[df.tourney_id.isin(_cfg.ATP_ARCHIVE_ROUND_ORDER) & df.draw_level.eq("main")]
     df = df.drop_duplicates(subset="__key", keep="first")
     if tour == "atp":
         df = _dedup_atp_year_boundary(df)
@@ -720,6 +723,8 @@ def merge_sources(tour: str, include_lower: bool | None = None) -> pd.DataFrame:
                        + "|" + df["date"].astype(str) + "|" + df["round"].astype(str))
     df = df.drop_duplicates(subset=["winner_name", "loser_name", "date", "round"], keep="first")
     df = resolve_dates(df, tour)
+    if tour == "atp":
+        restore_atp_archive_order(df, copies)
     event_ids = df["espn_id"].astype("string").str.strip()
     # An earlier-source duplicate can win de-duplication after inheriting only the live
     # ESPN id. Carry the id-derived tier as well so the event-facing partition retains

@@ -201,6 +201,17 @@ ATP_EVENT_START_REPAIRS = {
     '2024-4787': ('2024-11-03', '2024-11-09', '2024-11-04'),
     '2024-6242': ('2024-08-18', '2024-08-24', '2024-08-19'),
 }
+# December 30 TML serve-stat backfill (#250/#251). Main draw size in results,
+# uniform archive ordering stamp, and first/last possible daily stamps. Paris
+# uses the archive Monday for ordering only, two days after play began.
+ATP_ARCHIVE_ROUND_ORDER = {
+    '2019-6116': (27, '2019-07-22', '2019-07-22', '2019-07-28'),
+    '2020-560': (127, '2020-08-31', '2020-08-31', '2020-09-13'),
+    '2020-7485': (27, '2020-10-19', '2020-10-19', '2020-10-25'),
+    '2023-9164': (27, '2023-09-20', '2023-09-20', '2023-09-26'),
+    '2024-96': (64, '2024-07-29', '2024-07-27', '2024-08-04'),
+    '2024-337': (31, '2024-10-21', '2024-10-21', '2024-10-27'),
+}
 # TML reuses this ID for two complete 31-match draws with uniform archive stamps.
 # These reviewed windows only disambiguate editions; no match date is moved.
 # Evidence: tasks/deploy/2026-09-29-repair.json and captured San Diego fixture.

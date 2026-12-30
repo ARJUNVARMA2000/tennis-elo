@@ -167,6 +167,37 @@ def carry_timing_evidence(frame, match_keys):
     return out
 
 
+def restore_atp_archive_order(selected, copies):
+    """Keep the archive's round order when new serve totals win only part of a draw.
+
+    Both copies must independently describe the same complete main draw. Never
+    infer a played day or stats availability from the archive ordering stamp.
+    """
+    identity = ['match_num', 'round', 'winner_id', 'loser_id', 'winner_name', 'loser_name', 'score']
+    for eid, group in copies.groupby('tourney_id'):
+        size, stamp, start, end = config.ATP_ARCHIVE_ROUND_ORDER[eid]
+        archive = group[group.source_kind.eq('historical')]
+        daily = group[group.source_kind.eq('stats')]
+        kept = selected.loc[group.index.intersection(selected.index)]
+        if (len(kept) != size or set(kept.source_kind) != {'historical', 'stats'}
+                or kept.date_evidence.notna().any() or kept.played_date.notna().any()
+                or not archive.recorded_date.eq(pd.Timestamp(stamp)).all()
+                or not daily.recorded_date.between(pd.Timestamp(start), pd.Timestamp(end)).all()):
+            continue
+        if any(len(rows) != size or rows.match_num.duplicated().any() or rows[identity].isna().any().any()
+               for rows in (archive, daily, kept)):
+            continue
+        if not archive[identity].set_index('match_num').sort_index().equals(
+                daily[identity].set_index('match_num').sort_index()):
+            continue
+        # A contradictory daily draw is a source defect, not a mixed time basis.
+        require_chronology(daily.assign(event_edition=eid, round_order=daily['round'].map(config.ROUND_ORDER)))
+        idx = kept.index[kept.recorded_date.ne(pd.Timestamp(stamp))]
+        selected.loc[idx, 'date'] = pd.Timestamp(stamp)
+        selected.loc[idx, 'date_correction'] = 'archive-round-order'
+        selected.loc[idx, 'date_evidence'] = f'reviewed-atp-archive:{eid}'
+
+
 def resolve_dates(frame, tour):
     """Apply reviewed repairs after dedup; preserve every selected match and original value."""
     out = frame.copy()

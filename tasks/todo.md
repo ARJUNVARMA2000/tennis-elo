@@ -10558,3 +10558,54 @@ date repairs. Inversions fell from 21 to zero on rebuild and cache hit.
   the manifest and all five evaluation digests per tour. The live metadata
   reported zero inversions for 299,690 ATP and 129,756 WTA matches. Live health
   had no findings, and both incidents remained closed.
+
+## 2026-12-30 — ATP chronology failure (#250 and #251)
+
+- [x] Match the four alerts to the full run and three quick runs on `3f0b3cc`.
+  Compare the failed stages, cache lineage and current issue status.
+- [x] Reproduce the entire inversion list with current inputs in isolation.
+  Compare against the last successful inputs and verify disputed results.
+- [x] If still broken, add a failing regression and correct only the proven
+  defect. Retain original source dates, earlier repairs and the strict gate.
+- [ ] Replay cold and cached paths, run repository checks, then deploy the
+  tested repair through master.
+- [ ] Check push CI, full retraining, quick reuse, Firebase and both incidents.
+  Record the evidence and any remaining warnings in the review.
+
+### Source review
+
+The [full run](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52696284509)
+failed during ATP feature construction, before fitting. The
+[first quick run](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52757990386)
+restored that cache and rebuilt the match frame. The
+[second](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52778365093)
+and [third](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/52843537348)
+read cached matches. All four hit the same chronology exception.
+
+Replayed 18 current [TML stats files](https://stats.tennismylife.org/data/2019.csv)
+and 43 lower files against the December 29 capture. The daily dates already
+existed. New serve totals made 32 daily records win over the
+[archive](https://github.com/Tennismylife/TML-Database). Mixing match days
+with the archive's single stamp per draw produced eight inversions.
+
+| Draw and date evidence | Daily records selected | Ordering dates changed | Inversions |
+| --- | ---: | ---: | ---: |
+| [Atlanta 2019](https://www.protennislive.com/posting/2019/6116/mds.pdf) | 1 | 1 | 1 |
+| [US Open 2020](https://www.usopen.org/en_US/news/articles/2020-04-13/frequently_asked_questions_2020_us_open.html) | 1 | 1 | 1 |
+| [Antwerp 2020](https://www.protennislive.com/posting/2020/7485/mds.pdf) | 26 | 23 | 3 |
+| [Zhuhai 2023](https://www.protennislive.com/posting/2023/9164/mds.pdf) | 1 | 1 | 1 |
+| [Paris Olympics 2024](https://www.olympedia.org/results/2006500) | 2 | 2 | 1 |
+| [Vienna 2024](https://www.protennislive.com/posting/2024/337/mds.pdf) | 1 | 1 | 1 |
+
+Antwerp's only surviving archive row was the Dimitrov–Raonic walkover.
+The Paris archive uses July 29 as its order stamp even though play began
+July 27. The six draws retain the archive's prior ordering without inferring
+played dates or statistics availability. The complete daily draw must pass
+chronology independently. Both sources must agree on all 303 results by
+edition, match number, ordered player IDs and names, round and exact score.
+
+The regression reproduced the CI error before the change. The local rebuild
+and cache hit now pass with zero inversions across 299,691 ATP rows. Comparing
+by result preserved every field except the ordering date and its two audit
+fields. All 351 rows in these editions, including qualifiers, match the prior
+sequence. The 32 earlier exact date corrections remain in effect.

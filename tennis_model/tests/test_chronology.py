@@ -10,6 +10,7 @@ from tennis_model.data.chronology import (
     carry_timing_evidence,
     require_chronology,
     resolve_dates,
+    round_date_inversions,
 )
 from tennis_model.data.results import chronological, clean
 from tennis_model.model.features import run_context
@@ -125,6 +126,55 @@ def atp_sources(tmp_path, monkeypatch):
     monkeypatch.setattr(results, 'NORMALIZED_MATCH_CACHE_DIR', tmp_path / 'matches')
     for directory in (config.lower_dir, config.stats_dir, config.historical_dir):
         directory('atp').mkdir(parents=True)
+
+
+@pytest.fixture
+def stats_backfill(atp_sources):
+    # Two TML copies per result. Only the date and serve totals vary in this fixture.
+    fixture = pd.read_csv(Path(__file__).parent / 'fixtures/atp_stats_backfill.csv')
+    fields = ['tourney_date', 'w_svpt', 'l_svpt']
+    stats = fixture.drop(columns=['archive_' + c for c in fields])
+    archive = stats.assign(**{c: fixture['archive_' + c] for c in fields})
+    archive.to_csv(config.historical_dir('atp') / 'archive.csv', index=False)
+    return stats
+
+
+def test_stats_backfill_preserves_archive_order_and_new_box_scores(stats_backfill):
+    previous = results.load_matches('atp')
+    stats_backfill.to_csv(config.stats_dir('atp') / 'stats.csv', index=False)
+    frame = results.load_matches('atp')
+    assert len(frame) == 303
+    assert len(round_date_inversions(frame.assign(date=frame.recorded_date))) == 8
+    require_chronology(frame)
+    cols = ['tourney_id', 'match_num', 'round', 'winner_name', 'loser_name', 'score', 'date']
+    pd.testing.assert_frame_equal(frame[cols], previous[cols])
+    upgraded = frame[frame.source_kind.eq('stats')]
+    assert len(upgraded) == 32 and upgraded.has_stats.all()
+    keys = ['tourney_id', 'match_num']
+    actual = upgraded.set_index(keys)
+    source = stats_backfill.set_index(keys).loc[actual.index]
+    assert actual.recorded_date.eq(pd.to_datetime(source.tourney_date, format='%Y%m%d')).all()
+    assert actual[['w_svpt', 'l_svpt']].eq(source[['w_svpt', 'l_svpt']]).all().all()
+    assert upgraded.played_date.isna().all() and upgraded.stats_available_at.isna().all()
+    assert frame.date_correction.eq('archive-round-order').sum() == 29
+    pd.testing.assert_frame_equal(results.load_matches('atp'), frame)
+
+
+def test_stats_backfill_cannot_hide_a_real_inversion_or_mismatched_result(stats_backfill):
+    path = config.stats_dir('atp') / 'stats.csv'
+    # Kecmanovic beat Humbert in R16, after Humbert's July 23 first round.
+    later = stats_backfill.tourney_id.eq('2019-6116') & stats_backfill.match_num.eq(19)
+    corrupt = stats_backfill.copy()
+    corrupt.loc[later, 'tourney_date'] = 20190722
+    corrupt.to_csv(path, index=False)
+    with pytest.raises(ValueError, match='Ugo Humbert'):
+        require_chronology(results.load_matches('atp'))
+
+    different = stats_backfill.copy()
+    different.loc[later, 'loser_id'] = 'other'
+    different.to_csv(path, index=False)
+    with pytest.raises(ValueError, match='Ugo Humbert'):
+        require_chronology(results.load_matches('atp'))
 
 
 def test_reviewed_challenger_dates_preserve_draw_and_rematches(atp_sources):
