@@ -41,6 +41,7 @@ from ..config import (
     WIKI_UA,
     live_dir,
 )
+from .events import edition_year
 from .participants import (
     ParticipantContext,
     ParticipantKind,
@@ -684,7 +685,7 @@ def download_wiki_draws(tours=TOURS) -> None:
                 # fully resolved — this one never changes
                 out[name] = prev
                 continue
-            year = int((m.get("start") or "2026")[:4] or 2026)
+            year = edition_year(m)
             try:
                 entry = fetch_draw(name, year, tour, m)
             except Exception as e:  # noqa: BLE001 — one bad article must not kill the rest
@@ -732,7 +733,7 @@ def download_wiki_draws(tours=TOURS) -> None:
                 "start": event.get("start"),
                 "end": event.get("end"),
             }
-            year = int(str(recovery_meta.get("start") or "2026")[:4] or 2026)
+            year = edition_year(recovery_meta)
             try:
                 entry = fetch_draw(name, year, tour, recovery_meta)
             except Exception as e:  # noqa: BLE001 — registry recovery is best-effort too
@@ -814,7 +815,7 @@ def _download_wiki_meta(tour: str, d, meta: dict) -> None:
             skipped += 1
             continue
 
-        year = int((start or "2026")[:4] or 2026)
+        year = edition_year(m)
         try:
             surf, cat = event_meta(name, year, tour)
         except Exception as e:  # noqa: BLE001 — one bad article must not kill the sweep

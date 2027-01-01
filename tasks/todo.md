@@ -10609,3 +10609,48 @@ and cache hit now pass with zero inversions across 299,691 ATP rows. Comparing
 by result preserved every field except the ordering date and its two audit
 fields. All 351 rows in these editions, including qualifiers, match the prior
 sequence. The 32 earlier exact date corrections remain in effect.
+
+## January 1, 2027 — Brisbane missing on ATP and WTA (#259, #261)
+
+- [x] Check runs 53064178520, 53113071706 and 53148915639, the incident
+  state and the current production tree. Keep the local documentation commit separate.
+- [x] Trace ESPN 970-2027 from raw rounds and dates through the event registry,
+  provider draws and both tours' published output. Reproduce the missing cards.
+- [x] Correct the demonstrated cause with broken and clean regression cases.
+  Keep the source audit, eligibility, chronology and freshness rules strict.
+- [ ] Run local checks and push the focused change through the production workflow.
+- [ ] Check CI, full and quick generation, Firebase, live Brisbane data and incident
+  status. Record the review and any independent upstream failures.
+
+### Additional preflight check
+
+- [x] On unchanged production code the synthetic adapter test combines its
+  2026 fixture season with a start time two hours after the test runs. Keep
+  the synthetic season and event ID consistent with that start, verify the
+  actual 2026 mapping first and rerun CI checks. Leave real timing and
+  source validation unchanged.
+
+### Review before deployment
+
+The [full](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/53113071706)
+and [quick](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/53148915639)
+failures repeated on [the next quick run](https://github.com/ARJUNVARMA2000/tennis-elo/actions/runs/53173560843).
+ESPN moved the start from January 3 in the December 28 archive to December 31
+while keeping the January 11 end and 970-2027 identity. The resolver fetched
+the 2026 ATP PDF and found no overlapping WTA candidate for that year.
+Switching years alone lost ATP 339 because its latest archive stamp was
+January 11, eleven days around New Year from the start.
+
+The repaired lookup preserves the ESPN bounds and requires the ID year to
+agree with the crossover. Both original missing-event findings reproduced
+before the change. A wrong-year draw with the same entrants still fails.
+The official [ATP draw](https://www.protennislive.com/posting/2027/339/mds.pdf)
+matched 26 named players and 11 pairs. The [WTA draw](https://wtafiles.wtatennis.com/pdf/draws/2027/800/MDS.pdf)
+matched 42 and 10. Both have six unfilled qualifying places, January 3–10
+provider calendars and no completed main-draw matches.
+
+The local clean suite passed 2,192 tests. Ruff, 375 web tests, TypeScript,
+static export and 10 browser checks passed. ESLint had nine existing warnings.
+The local retrain passed the integrity gate. The separate strict downloader
+reported six failures across five 2027 URLs returning 404. Both ATP overlays
+request the same Challenger file. No download or freshness rule changed.

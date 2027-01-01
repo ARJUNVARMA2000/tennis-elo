@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -204,6 +205,15 @@ def test_candidate_selection_rejects_adjacent_event_despite_shared_player_field(
 
     assert draw and draw["sourceId"] == "1017"
     assert any("wta:806 calendar overlap is too small" in reason for reason in rejected)
+
+
+def test_atp_seasonal_window_wraps_without_widening_the_45_day_cutoff(monkeypatch):
+    assert official._seasonal_delta(date(2028, 12, 31), date(2026, 1, 11)) == 11
+    assert official._seasonal_delta(date(2027, 2, 28), date(2024, 2, 29)) == 0
+    monkeypatch.setattr(official, "_atp_archive_catalog", lambda year: (
+        {"id": "1", "date": "2025-11-17"}, {"id": "2", "date": "2025-11-16"}))
+    candidates = official.atp_candidate_ids(2027, {"start": "2027-01-01"})
+    assert [(c["id"], c["delta"]) for c in candidates] == [("1", 45)]
 
 
 def test_mifel_reviewed_locator_is_los_cabos_provider_id():

@@ -15,6 +15,7 @@ evidence, and a candidate is accepted only after its dates and players agree.
 
 from __future__ import annotations
 
+import calendar
 import csv
 import io
 import math
@@ -368,7 +369,10 @@ def _seasonal_delta(current: date, previous: date) -> int:
         projected = previous.replace(year=current.year)
     except ValueError:  # February 29 into a non-leap year
         projected = previous.replace(year=current.year, day=28)
-    return abs((projected - current).days)
+    # Seasonal discovery wraps at New Year (Dec 31 to Jan 11 is 11 days).
+    # Acceptance still compares the actual dated spans and live field.
+    days = abs((projected - current).days)
+    return min(days, (366 if calendar.isleap(current.year) else 365) - days)
 
 
 def atp_candidate_ids(year: int, meta: dict, registry_entry: dict | None = None) -> list[dict]:

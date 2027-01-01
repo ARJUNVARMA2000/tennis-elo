@@ -22,7 +22,7 @@ import urllib.parse
 from datetime import UTC, datetime, timedelta
 
 from ..config import TOURNAMENT_DRAW_RETENTION_DAYS, TOURS, live_dir
-from .events import load_registry, set_source_id, update_registry
+from .events import edition_year, load_registry, set_source_id, update_registry
 from .participants import (
     ParticipantContext,
     ParticipantKind,
@@ -424,7 +424,7 @@ def _upgrade_wikipedia_calendar(entry: dict, meta: dict) -> dict | None:
         return None
     try:
         raw = _wikitext(title)
-        dates = _draw_article_dates(title, raw, int(str(meta.get("start"))[:4])) if raw else None
+        dates = _draw_article_dates(title, raw, edition_year(meta)) if raw else None
     except Exception:  # noqa: BLE001 - unavailable proof cannot authorize a retained draw
         return None
     if dates:
@@ -632,7 +632,7 @@ def _resolve_one(tour: str, name: str, meta: dict, registry_entry: dict,
     if previous and _draw_is_settled(previous) and end and end < today:
         return _with_event(previous, name, meta), []
 
-    year = int(str(meta.get("start") or datetime.now(UTC).year)[:4])
+    year = edition_year(meta)
     if previous and previous.get("source") == "wikipedia":
         try:
             valid_wiki = _wikipedia_evidence_is_valid(previous, name, year, tour, meta)

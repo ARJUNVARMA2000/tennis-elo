@@ -62,6 +62,21 @@ def is_event_id(key: object) -> bool:
     return bool(EVENT_ID_RE.match(str(key)))
 
 
+def edition_year(meta: dict) -> int:
+    """Choose the provider edition without moving ESPN's actual calendar bounds.
+
+    Brisbane 970-2027 opened on Dec 31. Use the id's next season only when
+    the event spans that New Year. Legacy or conflicting ids keep the start year.
+    """
+    start_year = int(str(meta.get("start") or datetime.now(UTC).year)[:4])
+    eid = str(meta.get("espnId") or "")
+    if meta.get("start") and is_event_id(eid):
+        season = int(eid.rsplit("-", 1)[1])
+        if season == start_year + 1 and str(meta.get("end") or "")[:4] == str(season):
+            return season
+    return start_year
+
+
 def norm_event_name(name: object) -> str:
     """Case/whitespace-insensitive event key. Mirrors ``health._norm_name`` and
     ``sim.tournaments._norm_display`` so all three collapse exactly the same pairs."""

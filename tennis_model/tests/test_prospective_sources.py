@@ -318,9 +318,12 @@ def test_diagnostic_adapter_batch_through_real_mixed_format_runner(payloads,tmp_
     batch = p.draft_batches(p.audit(*payloads),r,r)['schedule']
     row = batch['matches'][0]
     batch['matches'] = [row]
-    start = (now[0]+timedelta(hours=2)).isoformat()
-    row.update(playerA='A',playerB='B',earliestStartAt=start)
-    row['context']['as_of'] = start
+    # Verify the real fixture before shifting the synthetic match into the test window.
+    assert (row['espnId'], row['season']) == ('189-2026', 2026)
+    start = now[0] + timedelta(hours=2)
+    row.update(playerA='A', playerB='B', earliestStartAt=start.isoformat(),
+               espnId=f'189-{start.year}', season=start.year)
+    row['context']['as_of'] = start.isoformat()
     assert ps.capture(root,batch,trusted_root=tmp_path) == {'captured':1}
     now[0] += timedelta(hours=4)
     unsupported = {**batch,'observedAt':now[0].isoformat(),'matches':[{**row,'status':'completed','winner':'A'}]}

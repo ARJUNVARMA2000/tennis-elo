@@ -39,6 +39,15 @@ def _meta(name, eid, start="2026-07-25", end="2026-08-03"):
     return {name: {"espnId": eid, "start": start, "end": end}}
 
 
+def test_edition_year_requires_calendar_and_event_id_to_agree():
+    span = {"start": "2026-12-31", "end": "2027-01-11"}
+    assert ev.edition_year(dict(span, espnId="970-2027")) == 2027
+    for eid in (None, "legacy-2027", "970-2026", "970-2028"):
+        assert ev.edition_year(dict(span, espnId=eid)) == 2026
+    for end in (None, "2026-12-31", "2028-01-11"):
+        assert ev.edition_year(dict(span, espnId="970-2027", end=end)) == 2026
+
+
 def test_public_label_prefers_identity_joined_archive_name_without_fuzzy_matching():
     sponsor = "Acme Financial Services Championship presented by Example"
     assert ev.display_event_name(
